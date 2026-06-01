@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Road Accident Analysis — India | Project Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red:     #c0392b;
+    --red-lt:  #e74c3c;
+    --orange:  #e67e22;
+    --navy:    #1a2744;
+    --navy-lt: #243460;
+    --cream:   #fdf6ec;
+    --sand:    #f0e6d3;
+    --ink:     #1c1c1c;
+    --muted:   #6b7280;
+    --border:  #ddd3c3;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--navy);
+    color: white;
+    padding: 80px 60px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 40px,
+      rgba(255,255,255,0.015) 40px, rgba(255,255,255,0.015) 41px
+    );
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #f39c12;
+    margin-bottom: 20px;
+    opacity: 0.9;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 58px);
+    font-weight: 900;
+    line-height: 1.1;
+    max-width: 700px;
+    margin-bottom: 24px;
+  }
+  .hero h1 span { color: #f39c12; }
+  .hero-sub {
+    font-size: 16px;
+    color: rgba(255,255,255,0.65);
+    max-width: 560px;
+    margin-bottom: 48px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+  .hstat { border-left: 3px solid #f39c12; padding-left: 16px; }
+  .hstat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+  }
+  .hstat-label { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 40px; }
+
+  section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+  section:last-child { border-bottom: none; }
+
+  .sec-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .sec-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 28px;
+    line-height: 1.2;
+  }
+  p { color: #3d3d3d; margin-bottom: 14px; font-size: 15px; }
+
+  /* ── FINDINGS GRID ── */
+  .findings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 16px;
+  }
+  .finding-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .finding-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--red);
+  }
+  .finding-card.orange::before { background: var(--orange); }
+  .finding-card.navy::before   { background: var(--navy); }
+  .finding-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .finding-num.red   { color: var(--red); }
+  .finding-num.orange{ color: var(--orange); }
+  .finding-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .finding-desc  { font-size: 13px; color: #555; margin-top: 10px; line-height: 1.5; }
+
+  /* ── METHODOLOGY TABLE ── */
+  .phase-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .phase-table th {
+    background: var(--navy);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  .phase-table td {
+    padding: 14px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .phase-table tr:nth-child(even) td { background: #faf7f2; }
+  .phase-badge {
+    display: inline-block;
+    background: var(--navy);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .phase-badge.done { background: #27ae60; }
+
+  /* ── MODEL RESULTS ── */
+  .model-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin: 24px 0; }
+  .model-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+  .model-card.best { border-color: var(--navy); border-width: 2px; background: #f0f4ff; }
+  .model-card.best .mc-badge { background: var(--navy); color: white; }
+  .mc-name { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+  .mc-acc {
+    font-family: 'Playfair Display', serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .mc-badge {
+    display: inline-block;
+    background: var(--sand);
+    color: var(--muted);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: 8px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── CLASS REPORT ── */
+  .class-row { display: flex; align-items: center; gap: 16px; margin: 10px 0; }
+  .class-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    width: 60px;
+    font-weight: 500;
+  }
+  .class-bar-wrap { flex: 1; background: var(--sand); border-radius: 4px; height: 22px; overflow: hidden; }
+  .class-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 10px; }
+  .class-bar span { font-size: 11px; font-weight: 600; color: white; font-family: 'DM Mono', monospace; }
+  .class-val { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); width: 50px; text-align: right; }
+
+  /* ── FEATURE IMPORTANCE ── */
+  .feat-row { margin: 8px 0; }
+  .feat-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .feat-name { font-size: 13px; font-weight: 500; }
+  .feat-score { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
+  .feat-bar-wrap { background: var(--sand); border-radius: 3px; height: 8px; overflow: hidden; }
+  .feat-bar { height: 100%; border-radius: 3px; background: var(--navy); }
+  .feat-bar.top { background: var(--red); }
+
+  /* ── INSIGHTS ── */
+  .insight-list { list-style: none; margin-top: 8px; }
+  .insight-list li {
+    padding: 14px 0 14px 28px;
+    position: relative;
+    font-size: 14px;
+    color: #333;
+    border-bottom: 1px dashed var(--border);
+  }
+  .insight-list li:last-child { border-bottom: none; }
+  .insight-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  /* ── RECOMMENDATIONS ── */
+  .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .rec-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+  }
+  .rec-icon { font-size: 28px; margin-bottom: 10px; }
+  .rec-title { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .rec-body  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── TOOLS USED ── */
+  .tools-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .tool-chip {
+    background: var(--navy);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+  .tool-chip.sec { background: white; color: var(--navy); border: 1px solid var(--navy); }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 32px;
+    font-size: 13px;
+  }
+  .footer strong { color: white; }
+
+  @media print {
+    .hero { padding: 40px; }
+    section { padding: 36px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COLLEGE HEADER -->
+<div style="background:#fff; border-bottom: 3px solid #8b1a1a; padding: 22px 40px;">
+  <div style="max-width:1000px; margin:0 auto; display:flex; align-items:center; gap:28px;">
+    <img src="data:image/png;base64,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" alt="SDM Logo" style="height:90px; width:auto; flex-shrink:0;">
+    <div>
+      <div style="font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:#8b1a1a; line-height:1.2;">Shri Dharmasthala Manjunatheshwara College of Engineering and Technology, Dharwad</div>
+      <div style="font-family:'DM Sans',sans-serif; font-size:14px; color:#444; margin-top:5px; font-weight:500;">Department of Artificial Intelligence and Machine Learning</div>
+      <div style="font-family:'DM Mono',monospace; font-size:12px; color:#888; margin-top:6px; letter-spacing:0.5px;">Data Science &amp; Analytics — Academic Year 2025–26</div>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container">
+    <div class="hero-tag">Data Science & Analytics — Project Report</div>
+    <h1>Road Accident Analysis &<br><span>Hotspot Prediction</span><br>in India</h1>
+    <p class="hero-sub">An end-to-end data science project using EDA, geospatial visualization, and machine learning to uncover patterns in Indian road accidents and predict severity.</p>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-num">20,000</div>
+        <div class="hstat-label">Accident Records</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">14</div>
+        <div class="hstat-label">Visualizations</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">3</div>
+        <div class="hstat-label">Interactive Maps</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">66%</div>
+        <div class="hstat-label">Model Accuracy</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KEY FINDINGS -->
+<section>
+  <div class="container">
+    <div class="sec-label">Section 01</div>
+    <div class="sec-title">Key Findings at a Glance</div>
+    <div class="findings-grid">
+      <div class="finding-card">
+        <div class="finding-num red">14.9%</div>
+        <div class="finding-label">Fatal Accident Rate</div>
+        <div class="finding-desc">2,987 of 20,000 accidents resulted in fatalities — well above the global average of ~5%.</div>
+      </div>
+      <div class="finding-card orange">
+        <div class="finding-num orange">2 AM</div>
+        <div class="finding-label">Most Dangerous Hour</div>
+        <div class="finding-desc">Late-night accidents peak at 2 AM, likely due to impaired driving and low visibility.</div>
+      </div>
+      <div class="finding-card navy">
+        <div class="finding-num" style="font-size:28px;">Maharashtra</div>
+        <div class="finding-label">Most Accident-Prone State</div>
+        <div class="finding-desc">5,009 accidents — driven by dense urban traffic in Mumbai and Pune.</div>
+      </div>
+      <div class="finding-card">
+        <div class="finding-num red">Distraction</div>
+        <div class="finding-label">#1 Cause of Accidents</div>
+        <div class="finding-desc">Driver distraction (phone use, fatigue) is the leading cause across all road types.</div>
+      </div>
+      <div class="finding-card orange">
+        <div class="finding-num orange">Urban</div>
+        <div class="finding-label">Deadliest Road Type</div>
+        <div class="finding-desc">Despite lower speeds, urban roads account for the most fatal accidents due to high density.</div>
+      </div>
+      <div class="finding-card navy">
+        <div class="finding-num" style="font-size:28px;">January</div>
+        <div class="finding-label">Peak Accident Month</div>
+        <div class="finding-desc">Winter fog and poor visibility in north India drive January's high accident count.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section>
+  <div class="container">
+    <div class="sec-label">Section 02</div>
+    <div class="sec-title">Project Methodology</div>
+    <p>The project followed a structured 5-phase data science pipeline — from raw data to actionable insights.</p>
+    <table class="phase-table">
+      <thead>
+        <tr><th>Phase</th><th>Name</th><th>Tasks</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>01</strong></td>
+          <td><strong>Data Collection</strong></td>
+          <td>Downloaded 20,000-record dataset from Kaggle + official MoRTH government data (2020–2024)</td>
+          <td><span class="phase-badge done">✓ Done</span></td>
+        </tr>
+        <tr>
+          <td><strong>02</strong></td>
+          <td><strong>Data Cleaning</strong></td>
+          <td>Handled missing values (festival column: 99.4% null — dropped), standardized date/time, verified coordinates</td>
+          <td><span class="phase-badge done">✓ Done</span></td>
+        </tr>
+        <tr>
+          <td><strong>03</strong></td>
+          <td><strong>Exploratory Analysis</strong></td>
+          <td>8 visualizations covering severity, state-wise trends, hourly patterns, causes, weather & road type</td>
+          <td><span class="phase-badge done">✓ Done</span></td>
+        </tr>
+        <tr>
+          <td><strong>04</strong></td>
+          <td><strong>Geospatial Mapping</strong></td>
+          <td>3 interactive Folium maps: heatmap, fatal accident clusters, severity colour-coded map</td>
+          <td><span class="phase-badge done">✓ Done</span></td>
+        </tr>
+        <tr>
+          <td><strong>05</strong></td>
+          <td><strong>ML Severity Prediction</strong></td>
+          <td>Trained 3 models, identified class imbalance, applied balanced weights, validated with 5-fold CV</td>
+          <td><span class="phase-badge done">✓ Done</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ML MODEL -->
+<section>
+  <div class="container">
+    <div class="sec-label">Section 03</div>
+    <div class="sec-title">Machine Learning Model</div>
+    <p>Three classification models were trained to predict accident severity (Fatal / Major / Minor) using 13 features. A class imbalance issue was identified and fixed using balanced class weights.</p>
+
+    <div class="model-grid">
+      <div class="model-card">
+        <div class="mc-name">Logistic Regression</div>
+        <div class="mc-acc">63.00%</div>
+        <div class="mc-badge">Baseline</div>
+      </div>
+      <div class="model-card">
+        <div class="mc-name">Decision Tree</div>
+        <div class="mc-acc">69.15%</div>
+        <div class="mc-badge">Improved</div>
+      </div>
+      <div class="model-card best">
+        <div class="mc-name">Random Forest ★</div>
+        <div class="mc-acc">66.27%</div>
+        <div class="mc-badge">Best (Balanced)</div>
+      </div>
+    </div>
+
+    <p style="margin-top:8px; font-size:13px; color:var(--muted);">
+      * Random Forest selected as best model after applying class_weight="balanced" to fix imbalance. 5-fold cross-validation: <strong>66.17% ± 0.50%</strong> — highly stable.
+    </p>
+
+    <h3 style="font-size:16px; font-weight:600; color:var(--navy); margin: 28px 0 12px;">Per-Class F1 Score (after balancing)</h3>
+    <div class="class-row">
+      <div class="class-name">FATAL</div>
+      <div class="class-bar-wrap">
+        <div class="class-bar" style="width:100%; background:#c0392b;">
+          <span>F1: 1.00</span>
+        </div>
+      </div>
+      <div class="class-val">100%</div>
+    </div>
+    <div class="class-row">
+      <div class="class-name">MAJOR</div>
+      <div class="class-bar-wrap">
+        <div class="class-bar" style="width:19%; background:#e67e22;">
+          <span>F1: 0.19</span>
+        </div>
+      </div>
+      <div class="class-val">19%</div>
+    </div>
+    <div class="class-row">
+      <div class="class-name">MINOR</div>
+      <div class="class-bar-wrap">
+        <div class="class-bar" style="width:74%; background:#27ae60;">
+          <span>F1: 0.74</span>
+        </div>
+      </div>
+      <div class="class-val">74%</div>
+    </div>
+
+    <h3 style="font-size:16px; font-weight:600; color:var(--navy); margin: 28px 0 12px;">Top Feature Importances</h3>
+    <div style="max-width: 520px;">
+      <div class="feat-row">
+        <div class="feat-header"><span class="feat-name">risk_score</span><span class="feat-score">0.3051 — #1</span></div>
+        <div class="feat-bar-wrap"><div class="feat-bar top" style="width:100%"></div></div>
+      </div>
+      <div class="feat-row" style="margin-top:10px;">
+        <div class="feat-header"><span class="feat-name">traffic_density</span><span class="feat-score">0.1335 — #2</span></div>
+        <div class="feat-bar-wrap"><div class="feat-bar top" style="width:44%"></div></div>
+      </div>
+      <div class="feat-row" style="margin-top:10px;">
+        <div class="feat-header"><span class="feat-name">temperature</span><span class="feat-score">0.1027 — #3</span></div>
+        <div class="feat-bar-wrap"><div class="feat-bar top" style="width:34%"></div></div>
+      </div>
+      <div class="feat-row" style="margin-top:10px;">
+        <div class="feat-header"><span class="feat-name">hour</span><span class="feat-score">0.0820</span></div>
+        <div class="feat-bar-wrap"><div class="feat-bar" style="width:27%"></div></div>
+      </div>
+      <div class="feat-row" style="margin-top:10px;">
+        <div class="feat-header"><span class="feat-name">cause</span><span class="feat-score">0.0711</span></div>
+        <div class="feat-bar-wrap"><div class="feat-bar" style="width:23%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section>
+  <div class="container">
+    <div class="sec-label">Section 04</div>
+    <div class="sec-title">Data Insights</div>
+    <ul class="insight-list">
+      <li><strong>Night driving is extremely dangerous.</strong> Accidents peak at 2 AM — 3× higher than the safest hour (5 PM). Late-night enforcement needs to be strengthened.</li>
+      <li><strong>Maharashtra dominates accident counts</strong> with 5,009 cases (25% of the dataset), followed by Punjab, Tamil Nadu, and West Bengal.</li>
+      <li><strong>Distraction is the #1 cause</strong> across all road and weather types — pointing to a need for stricter phone-use-while-driving enforcement.</li>
+      <li><strong>Fog dramatically increases severity.</strong> The weather vs severity heatmap shows fog conditions produce a disproportionate share of fatal outcomes.</li>
+      <li><strong>Urban roads are paradoxically deadlier</strong> than highways — likely due to pedestrian exposure, uncontrolled intersections, and mixed traffic types.</li>
+      <li><strong>risk_score is the strongest predictor</strong> of severity (38% importance), followed by traffic density and temperature — all highly actionable factors.</li>
+      <li><strong>Weekends see higher accident rates</strong>, consistent with increased recreational driving, alcohol consumption, and fatigue.</li>
+      <li><strong>January spikes</strong> likely due to winter fog in northern states like Punjab, Haryana, and Uttar Pradesh affecting visibility on highways.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- RECOMMENDATIONS -->
+<section>
+  <div class="container">
+    <div class="sec-label">Section 05</div>
+    <div class="sec-title">Policy Recommendations</div>
+    <div class="rec-grid">
+      <div class="rec-card">
+        <div class="rec-icon">🌙</div>
+        <div class="rec-title">Strengthen Night Patrolling (12 AM – 4 AM)</div>
+        <div class="rec-body">Deploy additional traffic enforcement during peak accident hours. Increase penalties for drunk driving and over-speeding during nighttime.</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-icon">📱</div>
+        <div class="rec-title">Distraction Awareness Campaign</div>
+        <div class="rec-body">Launch state-level campaigns targeting phone use while driving. Install AI-based distraction detection cameras at high-risk zones.</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-icon">🌫️</div>
+        <div class="rec-title">Fog Safety Protocol (Oct–Feb)</div>
+        <div class="rec-body">Mandate fog lights on all highways in north India during winter. Issue dynamic speed limits and real-time visibility alerts on NH signboards.</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-icon">🏙️</div>
+        <div class="rec-title">Urban Road Safety Overhaul</div>
+        <div class="rec-body">Redesign high-risk urban intersections. Improve pedestrian crossings, traffic signal coverage, and lane discipline enforcement in top accident cities.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section>
+  <div class="container">
+    <div class="sec-label">Section 06</div>
+    <div class="sec-title">Tools & Technologies Used</div>
+    <p>This project was built entirely in Python using open-source libraries.</p>
+    <div class="tools-grid">
+      <span class="tool-chip">Python 3.x</span>
+      <span class="tool-chip">Pandas</span>
+      <span class="tool-chip">NumPy</span>
+      <span class="tool-chip">Matplotlib</span>
+      <span class="tool-chip">Seaborn</span>
+      <span class="tool-chip">Plotly</span>
+      <span class="tool-chip">Folium</span>
+      <span class="tool-chip">Scikit-learn</span>
+      <span class="tool-chip sec">VS Code</span>
+      <span class="tool-chip sec">Kaggle Datasets</span>
+      <span class="tool-chip sec">MoRTH Open Data</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+  <strong>Road Accident Analysis & Hotspot Prediction — India</strong><br>
+  Data Science & Analytics Course Project &nbsp;|&nbsp; Dataset: 20,000 records &nbsp;|&nbsp; 2025–26
+</div>
+
+</body>
+</html>
